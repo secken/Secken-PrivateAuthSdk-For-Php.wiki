@@ -1,0 +1,355 @@
+= 洋葱企业内网验证系统服务端API =
+
+最后更新时间（中文版）:01/06/2016
+
+== 介绍 ==
+
+洋葱企业内网验证系统服务端API是搭配洋葱企业内网验证系统使用的，在安装好内网系统之后，便能够启用，是桥接内网业务系统和洋葱内网验证系统主要组成。 此套接口提供主要提供了获取二维码、查询验证结果、发起推送验证等功能，开发者可通过这些接口实现内网业务系统和洋葱内网验证系统的对接，实现内网业务系统的扫描登录、推送验证等功能。
+
+== 接口 ==
+
+=== 获取二维码内容并发起验证事件（Get YangAuth QrCode） ===
+
+获取二维码内容并发起验证事件，通过调用此接口，您将得到用于扫码登录或者扫码绑定界面所需的二维码地址（QrCodeUrl），同时得到后续用来查询验证结果的事件ID（EventId）, 如需定制二维码样式，您可以通过二维码内容（QrCodeData）字段的数据自己生成特定样式的二维码。 PS：由于此接口提供的二维码是有时效性的，建议您在前端界面每隔60秒重新获取一次。
+
+请求方式：
+
+<pre>POST http://iam.domain.com/api/access/qrcode_for_auth HTTP/1.1
+Accept: application/json</pre>
+请求参数：
+
+{|
+! 参数名
+!align="center"| 类型
+!align="center"| 必选
+! 用途
+|-
+| power_id
+|align="center"| string
+|align="center"| 是
+| 洋葱内网系统中的权限ID，用来标识每个请求方身份的唯一标识
+|-
+| signature
+|align="center"| string
+|align="center"| 是
+| 40位的SHA1摘要签名，确保请求方提交数据完整性
+|}
+
+请求示例：
+
+<pre>{
+  &quot;power_id&quot;: &quot;ubfjVKuV7HHKuGFYwyHG&quot;,
+  &quot;signature&quot;: &quot;01bc1fc5e821504c8a2e47575514af75ef8d274d&quot;
+}</pre>
+返回参数：
+
+{|
+! 参数名
+! 类型
+!align="center"| 必选
+! 用途
+|-
+| status
+| int
+|align="center"| 是
+| 每次请求的返回状态码
+|-
+| description
+| string
+|align="center"| 是
+| 每次请求的返回状态说明
+|-
+| event_id
+| string
+|align="center"| 否
+| 每次扫码或者推送事件的唯一标识
+|-
+| qrcode_url
+| string
+|align="center"| 否
+| 二维码的请求地址，直接可请求展示
+|-
+| qrcode_data
+| string
+|align="center"| 否
+| 二维码图片的内容，方便自定义二维码样式
+|-
+| signature
+| string
+|align="center"| 否
+| 40位的SHA1摘要签名，确保服务方返回数据完整性
+|}
+
+返回示例：
+
+<pre>{
+    &quot;description&quot;: &quot;请求成功&quot;,
+    &quot;event_id&quot;: &quot;1452070406.05BPk4qmD&quot;,
+    &quot;qrcode_data&quot;: &quot;http://yc.im/lkGbeWAXZ+HwbwZbUxttoo77aR2dcIUWAThPUm2dhHRGKX9Xzw25+VU/XgcSGidmy/api_cluster_1&quot;,
+    &quot;qrcode_url&quot;: &quot;https://qrbj01.yangcong.com/3d5d21f0-d5d5-4284-a12e-6dafaf659ed2&quot;,
+    &quot;signature&quot;: &quot;dcc8599424eb9656ef9b22aceea819a6&quot;,
+    &quot;status&quot;: 200
+}</pre>
+=== 查询验证事件的结果（Check YangAuth Result） ===
+
+查询验证事件的结果，通过调用此接口，您将查询到扫码或者推送等验证事件的结果，通常我们以返回状态码（Status）为主要是参考依据，当返回状态码为200时，意味着用户已经成功在客户端完成了相关的验证操作，并且洋葱内网验证系统通过该用户和权限的关联关系判定此用户具备此权限，此时内网业务系统可以授权其完成后续动作。
+
+请求方式：
+
+<pre>GET http://iam.domain.com/api/access/event_result HTTP/1.1
+Accept: application/json</pre>
+请求参数：
+
+{|
+! 参数名
+!align="center"| 类型
+!align="center"| 必选
+! 用途
+|-
+| power_id
+|align="center"| string
+|align="center"| 是
+| 洋葱内网系统中的权限ID，用来标识每个请求方身份的唯一标识
+|-
+| event_id
+|align="center"| string
+|align="center"| 是
+| 通过二维码或者推送接口得到的验证事件唯一标识
+|-
+| signature
+|align="center"| string
+|align="center"| 是
+| 40位的SHA1摘要签名，确保请求方提交数据完整性
+|}
+
+请求示例：
+
+<pre>{
+  &quot;power_id&quot;: &quot;ubfjVKuV7HHKuGFYwyHG&quot;,
+  &quot;event_id&quot;: &quot;1452076833.14zAY6Tfp&quot;,
+  &quot;signature&quot;: &quot;fbaf4efa625b64a0be4ebb74e1c11db7496c24ff&quot;
+}</pre>
+返回参数：
+
+{|
+! 参数名
+! 类型
+!align="center"| 必选
+! 用途
+|-
+| status
+| int
+|align="center"| 是
+| 每次请求的返回状态码
+|-
+| description
+| string
+|align="center"| 是
+| 每次请求的返回状态说明
+|-
+| event_id
+| string
+|align="center"| 否
+| 每次扫码或者推送事件的唯一标识
+|-
+| uid
+| string
+|align="center"| 否
+| 用户唯一身份标识，可用于业务系统绑定、验证、发起推送等操作
+|-
+| signature
+| string
+|align="center"| 否
+| 40位的SHA1摘要签名，确保服务方返回数据完整性
+|}
+
+返回示例：
+
+当用户还没完成验证操作的时候：
+
+<pre>{
+    &quot;description&quot;: &quot;no user agree,retry&quot;,
+    &quot;status&quot;: 602
+}</pre>
+当用户已经完成验证操作的时候：
+
+<pre>{
+    &quot;description&quot;: &quot;success&quot;,
+    &quot;event_id&quot;: &quot;1452076833.14zAY6Tfp&quot;,
+    &quot;signature&quot;: &quot;1da23935c302ebbd5fdf51ce00832b48&quot;,
+    &quot;status&quot;: 200,
+    &quot;uid&quot;: &quot;xEJOkZ4TbjWHaoqGaXu2qw==&quot;
+}</pre>
+=== 发起推送验证事件（Ask YangAuth Push） ===
+
+发起推送验证事件，通过调用此接口，您可以向指定用户发起一个推送验证请求，这个指定用户必须是内网验证系统中已存在的用户，并且至少在移动客户端使用该身份注册过一次，才可以确保其能顺利收到推送验证。
+
+请求方式：
+
+<pre>POST http://iam.domain.com/api/access/realtime_authorization HTTP/1.1
+Accept: application/json</pre>
+请求参数：
+
+{|
+! 参数名
+!align="center"| 类型
+!align="center"| 必选
+! 用途
+|-
+| power_id
+|align="center"| string
+|align="center"| 是
+| 洋葱内网系统中的权限ID，用来标识每个请求方身份的唯一标识
+|-
+| username
+|align="center"| string
+|align="center"| 是
+| 用户唯一身份标识，必须是内网验证系统中存在的用户标识
+|-
+| signature
+|align="center"| string
+|align="center"| 是
+| 40位的SHA1摘要签名，确保请求方提交数据完整性
+|}
+
+请求示例：
+
+<pre>{
+  &quot;power_id&quot;: &quot;ubfjVKuV7HHKuGFYwyHG&quot;,
+  &quot;username&quot;: &quot;zhangsan&quot;,
+  &quot;signature&quot;: &quot;b98ee1ac77dc2f74bf6c81297c9e74d6f58a90fc&quot;
+}</pre>
+返回参数：
+
+{|
+! 参数名
+! 类型
+!align="center"| 必选
+! 用途
+|-
+| status
+| int
+|align="center"| 是
+| 每次请求的返回状态码
+|-
+| description
+| string
+|align="center"| 是
+| 每次请求的返回状态说明
+|-
+| event_id
+| string
+|align="center"| 否
+| 每次扫码或者推送事件的唯一标识
+|-
+| signature
+| string
+|align="center"| 否
+| 40位的SHA1摘要签名，确保服务方返回数据完整性
+|}
+
+返回示例：
+
+<pre>{
+    &quot;description&quot;: &quot;请求成功&quot;,
+    &quot;event_id&quot;: &quot;1452077771.25DGVTB93&quot;,
+    &quot;signature&quot;: &quot;82f225fc641c6e5f4fe5c2759d4fcfff&quot;,
+    &quot;status&quot;: 200
+}</pre>
+== 签名规则（Signature Rules） ==
+
+=== 签名基本介绍: ===
+
+洋葱内网验证系统API为了确保请求方提交和服务方返回数据的完整性，针对上行和下行数据都采取了签名机制。 所有请求或者返回参数根据Key名按字典排序，依次拼接成签名原始串，再进行SHA1摘要。
+
+=== 签名基本格式: ===
+
+<pre>SHA1($ParamKey1=$ParamValue1$ParamKey2=$ParamValue2...$PowerKey)</pre>
+=== 签名基本示例： ===
+
+基本示例授权：
+
+<pre>{
+  &quot;powerHost&quot;: &quot;http://iam.domain.com&quot;,
+  &quot;powerId&quot;: &quot;ubfjVKuV7HHKuGFYwyHG&quot;,
+  &quot;powerKey&quot;: &quot;Q0eYeCju5wg9qSXHvEkkdSwhnqoHvaRO&quot;
+}</pre>
+获取二维码内容并发起验证事件（Get YangAuth QrCode）
+
+<pre>Signature = SHA1(&quot;{0}={1}{2}&quot;,&quot;power_id&quot;,$PowerId,$PowerKey)
+Signature = SHA1(&quot;{0}={1}{2}&quot;,&quot;power_id&quot;,&quot;ubfjVKuV7HHKuGFYwyHG&quot;,&quot;Q0eYeCju5wg9qSXHvEkkdSwhnqoHvaRO&quot;)
+Signature = &quot;01bc1fc5e821504c8a2e47575514af75ef8d274d&quot;</pre>
+查询验证事件的结果（Check YangAuth Result）
+
+<pre>Signature = SHA1(&quot;{0}={1}{2}={3}{4}&quot;,&quot;event_id&quot;,$EventId,&quot;power_id&quot;,$PowerId,$PowerKey)
+Signature = SHA1(&quot;{0}={1}{2}={3}{4}&quot;,&quot;event_id&quot;,&quot;1452076833.14zAY6Tfp&quot;,&quot;power_id&quot;,&quot;ubfjVKuV7HHKuGFYwyHG&quot;,&quot;Q0eYeCju5wg9qSXHvEkkdSwhnqoHvaRO&quot;)
+Signature = &quot;fbaf4efa625b64a0be4ebb74e1c11db7496c24ff&quot;</pre>
+发起推送验证事件（Ask YangAuth Push）
+
+<pre>Signature = SHA1(&quot;{0}={1}{2}={3}{4}&quot;,&quot;power_id&quot;,$PowerId,&quot;username&quot;,$UserName,$PowerKey)
+Signature = SHA1(&quot;{0}={1}{2}={3}{4}&quot;,&quot;power_id&quot;,&quot;ubfjVKuV7HHKuGFYwyHG&quot;,&quot;username&quot;,&quot;zhangsan&quot;,&quot;Q0eYeCju5wg9qSXHvEkkdSwhnqoHvaRO&quot;)
+Signature = &quot;b98ee1ac77dc2f74bf6c81297c9e74d6f58a90fc&quot;</pre>
+== 状态码列表（Status Code List） ==
+
+{|
+!align="center"| 状态码
+! 说明
+|-
+|align="center"| 200
+| 请求成功或者验证成功
+|-
+|align="center"| 201
+| 二维码已被扫描
+|-
+|align="center"| 400
+| 请求参数格式
+|-
+|align="center"| 401
+| App 状态错误
+|-
+|align="center"| 402
+| App或Id错误
+|-
+|align="center"| 403
+| 签名错误
+|-
+|align="center"| 404
+| 请求api不存在
+|-
+|align="center"| 405
+| 请求方法错误
+|-
+|align="center"| 406
+| 不在应用白名单内
+|-
+|align="center"| 500
+| 洋葱系统服务错误
+|-
+|align="center"| 501
+| 生成二维码图片失败
+|-
+|align="center"| 600
+| 动态验证码错误
+|-
+|align="center"| 601
+| 用于拒绝授权
+|-
+|align="center"| 602
+| 等待用户响应超时，可重试
+|-
+|align="center"| 603
+| 等待用户响应超时，不可重试
+|-
+|align="center"| 604
+| 事件ID不存在
+|-
+|align="center"| 605
+| 用户未开启该验证类型
+|-
+|align="center"| 607
+| 用户不存在
+|-
+|align="center"| 900
+| 用户没有访问该资源的权限
+|}
+
